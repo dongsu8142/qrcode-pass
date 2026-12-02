@@ -1,0 +1,34 @@
+services:
+  qr-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: qr-pass-backend
+    restart: unless-stopped
+    environment:
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://qrcode.hdsu.net,http://qrcode.hdsu.net,http://localhost:9000}
+      - TOTP_INTERVAL=${TOTP_INTERVAL:-30}
+      - SESSION_TTL_SECONDS=${SESSION_TTL_SECONDS:-43200}
+      - ENABLE_DEMO_USERS=${ENABLE_DEMO_USERS:-true}
+      - DEMO_USER_PASSWORD=${DEMO_USER_PASSWORD:-1234}
+    expose:
+      - "8000"
+    networks:
+      - qr-net
+
+  qr-web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: qr-pass-web
+    restart: unless-stopped
+    depends_on:
+      - qr-backend
+    ports:
+      - "${WEB_PORT:-9000}:80"
+    networks:
+      - qr-net
+
+networks:
+  qr-net:
+    driver: bridge
